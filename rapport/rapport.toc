@@ -1,0 +1,28 @@
+\contentsline {section}{\numberline {1}Introduction}{3}{}%
+\contentsline {subsection}{\numberline {1.1}Présentation du sujet}{3}{}%
+\contentsline {subsection}{\numberline {1.2}Règles du jeu}{3}{}%
+\contentsline {section}{\numberline {2}Mise en place du plateau de jeu}{4}{}%
+\contentsline {subsection}{\numberline {2.1}Définition des éléments principaux}{4}{}%
+\contentsline {subsection}{\numberline {2.2}Fonctions d'initialisation du plateau de jeu}{4}{}%
+\contentsline {subsection}{\numberline {2.3}Complexité de \textit {world}}{5}{}%
+\contentsline {subsection}{\numberline {2.4}Visuel du jeu}{5}{}%
+\contentsline {section}{\numberline {3}Voisins et relations}{6}{}%
+\contentsline {subsection}{\numberline {3.1}Les fonctions neighbor(s)}{6}{}%
+\contentsline {subsection}{\numberline {3.2}Tests de nos fonctions neighbors}{7}{}%
+\contentsline {section}{\numberline {4}Le type abstrait ensemble}{7}{}%
+\contentsline {subsection}{\numberline {4.1}définition}{7}{}%
+\contentsline {subsection}{\numberline {4.2}Les primitives du type abstrait ensemble}{7}{}%
+\contentsline {section}{\numberline {5}Les mouvements}{8}{}%
+\contentsline {subsection}{\numberline {5.1}Définition des mouvements}{8}{}%
+\contentsline {subsubsection}{\numberline {5.1.1}Les mouvements simples}{8}{}%
+\contentsline {subsubsection}{\numberline {5.1.2}Les sauts simples}{9}{}%
+\contentsline {subsubsection}{\numberline {5.1.3}Les sauts multiples}{9}{}%
+\contentsline {subsection}{\numberline {5.2}Le choix du saut}{10}{}%
+\contentsline {section}{\numberline {6}Mises en place du jeu}{11}{}%
+\contentsline {subsection}{\numberline {6.1}La boucle de jeu}{11}{}%
+\contentsline {subsection}{\numberline {6.2}Les victoires}{12}{}%
+\contentsline {section}{\numberline {7}L'arbre des dépendances}{12}{}%
+\contentsline {section}{\numberline {8}Conclusion}{14}{}%
+\contentsline {subsection}{\numberline {8.1}Arborescence des fichiers}{14}{}%
+\contentsline {subsection}{\numberline {8.2}Notre avancement}{14}{}%
+\contentsline {subsection}{\numberline {8.3}Difficultés rencontrées}{14}{}%

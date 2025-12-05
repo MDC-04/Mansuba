@@ -1,0 +1,203 @@
+
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+%\usepackage{hyperef}
+\usepackage{geometry}
+\usepackage{amssymb}
+\geometry{hmargin=3cm,vmargin=3cm}
+\title{Projets S5 - 17148}
+\author{\Large Mohamed Dyae Chellaf, Julia Dunoyer}
+\date{Semestre 5}
+
+\begin{document}
+\maketitle
+\begin{center}
+  \large
+  Departement Informatique
+  Année 2022-2023
+\end{center}
+
+\begin{figure}[!h]
+  \centerline{\includegraphics[scale=0.3]{Logo.png}}
+\end{figure}
+
+\newpage
+\renewcommand{\contentsname}{Sommaire}
+\tableofcontents
+\newpage
+\section{Introduction}
+\subsection{Présentation du sujet}
+Ce projet a pour objectif la création d'une partie d'un jeu de dame. Nous utilisons pour cela, uniquement le langage C. Cet exercice a permis de mettre en application et de renforcer nos connaissances apprises en envirennement de travail et en programation impérative.\\
+
+Notre projet comporte différents type de fichiers. Tout d'abord, des fichiers .c pour l'implémentation des fonctions dont leurs définitions sont incluses dans des fichiers .h. Puis, la compilation de ces fonctions se fait à l'aide d'un fichier Makefile.
+\subsection{règles du jeu}
+Les règles de ce jeu sont similaires à celles d'un jeu de dame classique. Elles sont expliquées plus précisément dans le document des consignes du projet. \\
+Nous avons du au cours de notre travail faire certain choix pour l'implémenter de nos fonctions et de la représentation des éléments du jeux.
+Ceux-ci seront expliqués plus en détails dans les parties suivantes de ce document, certains détails des règles seront aussi explicités pour mieux comprendre ces choix.
+
+\newpage
+\section{Mise en place du plateau de jeu}
+\subsection{Définition des éléments principaux}
+Afin de mettre en place notre jeu, nous avons commencé par créer et définir les premiers éléments qui constituent le plateau.
+\\\\
+Dans le fichier geometry, est défini la taille du plateau de jeu (WORLD\_SIZE), sa hauteur (HEIGHT) et sa largeur (WIDTH).
+\\\\\\
+Nous avons ensuite définie trois structures:\\\\
+La structure \textit{color\_t} définie les couleurs des pions du jeu.\\\\
+La structure \textit{sort\_t} définie les différents pions. 0 indique une absence de pion , 1 indique la présence d'un pion classique. On peut ensuite complexifier le plateau de jeu en y ajoutant des pions différents. On ajoute la tour associée dans cette structure au chiffre 2 et l'éléphant au chiffre 3. C'est deux derniers éléments ont été implémentés mais ne seront pas utilisés dans notre version de jeu.\\\\
+Et enfin, la structure \textit{dir\_t} qui définie toutes les directions possibles dans le but de se déplacer d'une case à une autre sur le plateau de jeu. De -4 jusqu'à -1 pour désigner les directions du sud-est jusqu'à l'ouest puis de 1 à 4 pour les directions de l'est jusqu'au nort-est. La valeur 0 désigne l'absence de direction. Il y a au total 9 types de directions différentes.
+\\\\
+Les fonctions \textit{place\_to\_string} et  \textit{dir\_to\_strind} renvoient respectivement un message décrivant la couleur et le type de pion pour l'une et la direction pour l'autre.
+\\\\\\
+Puis, nous avons défini le plateau de jeu.\\
+Pour cela, nous avons créer deux structures, \textit{world\_t} et \textit{cpl}.\\
+\textit{cpl} comprend deux entier, un désignant une couleur de \textit{color\_t} et un autre désignant un pion de \textit{sort\_t}. Le plateau de jeu défini par la structure \textit{world\_t} correspond à un tableau d'éléments de la structure \textit{cpl}. Le nombre d'éléments dans le tableau correspond à WORLD\_SIZE. Les indices dans le tableau vont alors de 0 jusqu'à WORLD\_SIZE-1. A chaque indice du tableau on a accès à la couleur et au pion coorespondant à la case sur le plateau de jeu.
+\\\\
+\subsection{Fonctions d'initialisation du plateau de jeu}
+Les fonctions \textit{world\_set} et \textit{world\_set\_sort} prennent en paramètre respectivement un plateau de jeu, une case de ce plateau et une certaine couleur ou un certain type de pion. Elles ont pour action de modifier le plateau de jeu avec ces différentes informations.
+\\
+Les fonctions \textit{world\_get} et \textit{world\_get\_sort} prennent en paramètre un plateau de jeu et une case de ce plateau. Elles renvoient respectivement la couleur ou le pion, positionné sur la case regardée. 
+\\\\
+Nous avons ensuite créer pluieurs fonctions permettant d'initialiser les éléments du plateau de jeu. 
+La fonction \textit{world\_init} initie le plateau de jeu en considérant qu'il n'y a encore aucun pion sur le plateau. Cette fonction présente une complexité en temps linéaire.\\
+La fonction \textit{pos\_init} prend en paramètre un plateau de jeu et place sur chaque côtés ouest et est du plateau les pions des deux joueurs, d'un côté les pions noirs et de l'autre les pions blancs. Lorque l'on place les pions, on considère qu'ils sont tous de même type et sont donc placés sans distinction. La complexité temporelle de cette fonction est proportionnelle à WORLD\_SIZE/WIDTH.
+\\
+\begin{figure}[!h]
+  \centerline{\includegraphics[scale=0.3]{plateau_joueurs_init.jpg}}
+  \caption{\textit{world} avec les positions des joueurs initialisées.} 
+\end{figure}
+\\
+\subsection{Complexité spatiale de \textit{world}}
+Un \textit{world} initalisé a donc une complexité spatiale égale à WORLD\_SIZE.
+\subsection{Tests de notre world}
+\subsection{visuel du jeu}
+Nous avons créé une fonction \textit{show} pemettant de représenter notre world.\\
+Chaque parenthèse représente une case du plateau avec (couleur du pion, type du pion).
+\begin{figure}[!h]
+  %\centerline{\includegraphics[scale=0.3]{show.png}}
+  \caption{Représentation d'un monde de taille 4X5 avec les pions des joueurs en position initiale}
+\end{figure}
+\newpage
+\section{Voisins et relations}
+Nous avons ensuite défini des liens entre les cases du plateau de jeu. Chaque case peut avoir jusqu'a huit voisins, un voisin dans chacune des direction.
+\subsection{les fonctions neighbor(s)}
+La fonction \textit{get\_neighbor} prend en argument un indice et une direction et renvoie le voisin correspondant dans cette direction ou UINT\_MAX si il n'existe pas.
+\\
+Pour réaliser cela, nous avons écrit une fonction comportant plusieurs tests (10 au total). Ces tests permettent de considérer les différets cas et notamment celui ou la direction pointerait vers l'extérieur du plateau de jeu. Dans ce cas, il n'y a pas de voisin dans cette direction et la fonction renvoie UINT\_MAX. Ces tests sont effiaces et répondent au problème posé. Cependant, ils augmentent la complexité temporelle de la fonction. En effet, si la direction pointe vers l'extérieur du plateau, la fonction réalise les dix tests avant de renvoyer UINT\_MAX.
+\\\\
+Si la fonction est appelée plusieurs fois alors la complexité temporelle est d'autant plus importante. C'est le cas de  \textit{get\_neighbors}. Cette fonction renvoie tous les voisins associés à la case d'indice passé en paramètre.
+
+\begin{figure}[!h]
+  \centerline{\includegraphics[scale=0.3]{voisin_idx.jpg}}
+  \caption{La case d'indice \textit{idx} ne possède pas de voisin à gauche mais en possède un en bas à droite d'indice 6, un autre en bas et troisième à droite.} 
+\end{figure}
+
+\subsection{Tests de nos fonctions neighbors}
+Nous avons créé une fonction test afin de vérifier le cas où le voisin recherché n'existerait pas. 
+\section{Le type abstrait ensemble}
+\subsection{définition}
+Il a été ensuite necessaire de créer un nouveau type abstrait permettant de contenir un ensemble d'éléments. Nous avons fait le choix de créer une nouvelle structure appelée \textit{ensemble}.\\
+\rule{0.4\linewidth}{1pt}\\
+struct ensemble \{
+  
+ int e[2*WORLD\_SIZE];
+  
+ int MAX;\\\};\\
+\rule{0.4\linewidth}{1pt}\\\\
+Le premier élément de cette structure est un tableau d'entier. Nous avons fait le choix d'initialiser ce tableau à une taille égale à deux fois WORLD\_SIZE. Nous avons considéré la taille de ce tableau suffisant pour regrouper les données necessaires.\\
+  En effet, cet ensemble aura pour but notamment de regrouper les indices des cases correspondant aux mouvements possibles d'une pièce sur le plateau de jeu. Ce nombre sera donc inférieur à taile du tableau initialisé.
+  \\\\
+  Le deuxième élément de cette structure est le nombre d'éléments utilisés dans le tableau. Il est utile de pouvoir accéder rapidement au nombre d''éléments dans le tableau, sans faire appel à une foncion extérieure.
+\subsection{les primitives du type abstrait ensemble}
+Ce type abstrait présente plusieurs primitives. Voici-ci celles que nous avons créées et ensuite utilisées dans notre code.\\\\
+Tout d'abord, la fonction \textit{choose\_random} prend en paramètre un ensemble et renvoie un élément choisi aléatoirement parmis cet ensemble.\\
+\rule{0.4\linewidth}{1pt}\\
+int choose\_random(struct ensemble pieces)\\
+\{\\
+  int r = rand()\%pieces.MAX;\\
+  return pieces.e[r];\\
+  \}\\
+\rule{0.4\linewidth}{1pt}\\\\
+La foonction fait appel à \textit{rand()}. Il faut donc que l'ensemble pris en paramètre ne soit pas l'ensemble vide sinon sinon une erreur se produit. La fonction \textit{rand} présente un défaut qui est que si la fonction est appelée plusieurs fois à la suite, elle renverra toujours la même suite de valeurs. \\\\
+Nous avons créé une seconde fonction qui réalise la même chose que celle précédente mais ne renvoie pas l'élément ``0'' s'il fait parti de l'ensemble. Cette fonction permettra plus tard de choisir une direction parmis un ensemble contenant toutes les directions possibles, sans choisir la direction ``absence de direction''.\\
+Si la fonction contient que des zéros elle renvoie alors ``0''.\\\\
+La complexité temporelle de cette seconde fonction est plus importante que la première. En effet, la première présente une complexité égale à celle de la fonction \textit{rand} tandis que la deuxième a une complexité en O(pieces.MAX).\\
+Enfin, nous avons implémenter une troisème fonction \textit{choose\_random\_belonging\_to} qui fait appel à \textit{choose\_random}. Cette fonction réalise la même tâche que celle-ci. Nous avons choisis de la créer pour que le code soit plus clair et compréhensible.
+\section{Les mouvements}
+\subsection{définition des mouvements}
+\subsubsection{les mouvements simples}
+Le mouvement le plus simple est le simple move. Il correspond à un deplacement sur une case voisine si celle-ci est disponible et existe.\\
+Nous avons créer une première fonction : \textit{int verifie\_simple\_move(struct world\_t* b, unsigned int idx, enum color\_t c, enum dir\_t d)} qui va vérifier si la case voisine de la case idx qui contient un pion de la couleur c dans la direction d possède un pion. Si la case en question est vide, la fonction renvoie 1, sinon 0.\\\\
+La fonction \textit{simple\_move(struct world\_t* b, unsigned int idx, enum color\_t c, enum dir\_t d)} réalise le mouvement du pion de la couleur c sur la case voisine dans la direction d si cela est possible.\\
+\begin{figure}[!h]
+  \centerline{\includegraphics[scale=0.3]{simple_move.jpg}}
+  \caption{Les flèches représentent les trois mouvements simples possibles pour le pion sélectionné}
+\end{figure}
+\subsubsection{les sauts simples}
+Le saut simple consite à faire sauter un pion au dessus d'un autre, depuis sa position vers une case libre (ne contenant pas déjà un pion).
+De façon similaire au mouvement simple, nous avons créé une fonction \textit{verifie\_simple\_jump} qui prend en paramètre les même arguments que la fonction \textit{verifie\_simple\_move} et renvoie 1 qui le saut simple est possible. pour cela, elle réalise un premier test qui consiste à verifier si il y a bien un pion sur la case voisine dans la direction demandée. Si cette condition est vérifiée alors, un nouveau test est réalisé pour verifié si la case voisine du voisin  dans la direction demandée est libre. Si cela est le cas alors la fonction renvoie 1. Si un des test est faux alors la fonction renvoie 0.\\
+La fonction \textit{simple\_move} fait bouger le pion si les conditions du saut simple sont réunies.\\
+\begin{figure}[!h]
+  \centerline{\includegraphics[scale=0.3]{simple_jump.jpg}}
+  \caption{Les flèches représentent les trois sauts simples possibles pour le pion sélectionné}
+\end{figure}
+\subsubsection{les sauts multiples}
+Les sauts multiples correspondent à un enchaînement de sauts simple pouvant être réalisé à chaque fois dans des directions différentes.\\
+Nous avons d'abord créer la fonction \textit{shuffle} qui prend en argument un tableau un tableau d'entiers et la taille du tableau et renvoyer ce même tableau en ayant mélanger ses éléments.\\
+La fonction \textit{verifie\_multiple\_jump} prend en paramètre les mêmes arguments que les fonctions précédentes. Un premier test est réalisé pour vérifier qu'un saut simple est possible. Si ce n'est pas le cas la fonction renvoie 0. Sinon, une nouvelle direction va être selectionnée dans un tableau contenant l'ensemble des directions et dont les éléments ont été mélangés à l'aide de la fonction \textit{shuffle}. Puis on test à nouveau si un saut simple est possible dans cette direction depuis la position obtenue au saut simple précédent. Si ce n'est pas posible alors la fonction renvoie 0, il n'y a pas eu de saut multiple. Sinon la fonction continue à réalisé ce processus jusqu'a ce qu'un saut simple ne soit plus possible. A chaque fois une nouvelle direction est sélectionnée aléatoirement.\\Nous avons fait le choix de faire intervenir l'aléatoire. Cependant, cette fonction présente une limite qui est qu'un saut multiple possible peut ne pas être détecté si la direction vers ce saut n'est pas sélectionnée.\\\\
+la fonction \textit{saut\_multiple} doit bouger le pion pour le déplacer jusqu'à la dernière position obtenue pour un saut multiple. Cette fonction n'a pas été implémentée dans notre version actuelle du projet.\\
+\begin{figure}[!h]
+  \centerline{\includegraphics[scale=0.3]{multiple_jump.jpg}}
+  \caption{Les flèches représentent les successions de sauts du saut multiple possible pour le pion sélectionné}
+\end{figure}
+\subsection{le choix du saut}
+Nous avons ensuite créé une fonction permettant de receuillir les indices de tous les mouvements possibles. Il s'agit de la fonction \textit{get\_possible\_moves}. Elle prend en argument un monde, un indice sur le plateau, un ensemble et la couleur des pions d'un des joueurs.\\
+Elle est divisée en trois partie pour les chacun des différents types de mouvements. Trois tableaux sont créés pour chacun des types de mouvements et ont pour utilité de contenir l'ensemble des directions dans lesquels le mouvment est possible. Ces tableaux peuvent avoir jusqu'a huit éléments. Pour les mouvements simples et les sauts simples, cela représente l'ensemble des mouvements possible dans toutes les directions. Pour les sauts multiples, il pourrait y en avoir plus. Cependant, nous avons choisis de garder seulement une unique possibilté de saut multiple pour chacun des sauts partant de la position de départ vers les 8 directions possibles. Une fois les trois tableau renplis, une direction est sélectionnée au hasard pour chacun d'eux. Et la direction est stockée dans l'ensemble donnée au départ en paramètre.\\
+Nous avons fait le choix de privilégier dans l'odre un saut multiple, puis un saut simple et enfin un saut simple. La fonction renvoie alors l'indice de l'élément dans le tableau des ensembles correspondant au saut sélectionné.\\\\
+Enfin, une dernière fonction \textit{move\_piece} réalise le mouvement correspondant au à celui-choisis par la fonction précédente.\\
+Ce mouvement est réalisé à partir de la direction dans lequel on veut l'initier. Pour un mouvement simple ou un saut simple il s'agit du même mouvement que celui trouvé par la fonction précédente. Cepdant, pour un saut multiple dont la fonction fait appel à l'aléatoire, il est possible que le mouvement ne soit pas le même ou même que finalement le mouvement sélectionné ne puisse aboubir. Le premier saut sera dans la direction sélécetionnée mais les suivant seront dans une direction quelconque.
+
+\subsection{complexité}
+\section{mises en place du jeu}
+\subsection{la boucle de jeu}
+Une fois les fonctions des mouvements implémentés, il n'a pas été compliqué de mettre en place la boucle de jeu.
+Nous avons choisis deux ensemble distincts contenant chacun l'indice des pions du joueur considéré. La fonction \textit{set\_pieces} créer ces ensembles. Chaque joueur va jouer séparémment jusqu'a ce qu'un des joueur gagne ou que le nombre de tour maximal soit atteint.
+\subsection{les victoires}
+Tout d'abord, il y a deux types de victoires : la victoire simple et la victoire complexe. \newline
+\newline
+Comme leurs noms l'indiquent, la première est simple et consiste à ce qu'un pion du joueur $X$ arrive à se placer dans l'une des cases de départ de l'autre joueur, pour que le joueur $X$ gagne, tandis que la deuxième est plutôt complexe et consiste à ce que toutes les cases de départ de l'autre joueur soient occupées par les pions du joueur $X$ pour que ce dernier gagne. \newline
+\newline
+Pour l'implémentation du code, on a choisi de séparer les fonctions du contrôle de la victoire entre les joueurs BLACK et WHITE, en effet, on a implémenté 2 fonctions concernant la victoire simple : une qui concerne le joueur BLACK et l'autre concernant le joueur WHITE, et 2 fonctions concernant celle complexe: une qui concerne le joueur BLACK et l'autre concernant le joueur WHITE.
+\newline
+\begin{itemize}
+\item \emph{Victoire simple}: Pour une couleur $X$ du joueur, cette fonction prend en paramètre un monde $w$, et contient une boucle qui traverse les cases initiales de l'adversaire en testant si l'une d'entre elles est occupée par un pion du joueur $X$, et au si elle en trouve un, elle retourne vrai (1), et dans le cas où elle traverse toutes les cases sans rien trouver, elle retourne faux (0).
+\item \emph{Victoire complexe}: Pour cette fonction, et étant donné un joueur de couleur X, la fonction décrivant ce type de victoire  est implémentée d'une autre manière. Elle prend en paramètre un monde et initialise un compteur à 0. Elle contient ensuite une boucle qui traverse toutes les cases de départ de l'adversaire et ajoute 1 au compteur chaque fois qu'elle rencontre un pion du joueur X. A la fin de la boucle, la fonction teste si la valeur finale du compteur est égale au nombre de lignes (HEIGHT). Dans ce cas, elle renvoie vrai (1). Si la valeur est inférieure à ce nombre, elle renvoie faux (0).
+\end{itemize}
+\newline
+Les fonctions testant les victoires sont appelées à la fin de chaque tour de la partie pour décider si l'un des joueurs a gagné ou que la partie continue.
+\newline
+\newline
+Ces deux fonctions ont une compléxité temporelle à peu prés égale au nombre des lignes du monde.
+\section{L'arbre des dépendances}
+\begin{figure}[!h]
+  \centerline{\includegraphics[scale=0.3]{dependances.png}}
+  \caption{L'arbre des dépendances}
+\end{figure}
+Cet arbre est assez complexe et rend ainsi compte de la dépendance de nos fichiers entre eux. Cela représente un réel handicap dans le cas où nous serons amenés à modifier un des fichiers et alors l'ensemble des fichiers qui en dépenderaient seraient obligés d'être modifiés eux aussi.\\\\
+\newpage
+\section{Conclusion}
+\subsection{Notre avancement}
+Nous sommes arrivés à l'achivement 0.
+\subsection{difficultés rencontrées}
+Ce projet fut très enrichissant. En effet, la programmation en C, était pour nous deux quelque chose de nouveau. Le fait de coder chaque semaine nous a fait progresser très rapidement. La démarche ludique du projet a aussi été un moteur dans notre démarche d'apprentissage.
+\\\\
+Nous avons rencontré plusieurs difficulté durant la construction de ce projet. Tout d'abord, nous ne connaisions pas Git avant de commencer ce projet. Nous avons donc du consacrer le temps nécessaire pour bien maitriser cet outil. Ce fut aussi l'occasion d'apprendre à mieux organiser l'ensemble de nos fichiers. Une rigueur de la gestion des fichiers est necessaire et cela est d'autant plus important lorsque nous travillons en groupe.\\Nous avons appris aussi à mettre en place un Makefile et toute la structure de code impliquant les .h et les .c des fichiers. Nous sommes conscient de l'importance de ces connaissance pour la réalisation de projets.\\
+Nous avons compris en consruisant le Makefile, comment la compilation des fichiers était réalisée.\\
+Aussi toute la démarche de réalisation de tests pour s'assurer de la fiabilité de nos fonctions était quelque chose de nouveau pour nous.\\
+Enfin, nous avons énormément progressé en codage en C. L'utilisation\\\\
+Il a été très intéressant de predre nos propores décisions pour le code et non pas répondre simplement à une consigne.\\
+Avec du recul nous sommes conscient que le choix que nous fait de faire intevenir le hasard dans la selection des directions de la fonction \textit{multiple\_jump} ne permet pas de réaliser des tests satisfaisant pour vérifier la fiabilité de notre fonction. 
+
+\end{document}
